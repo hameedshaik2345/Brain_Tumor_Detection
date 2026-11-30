@@ -1,0 +1,10 @@
+__pycache__/
+*.pth
+*.pt
+*.db
+*.pem
+*vault*
+!*.py
+.env
+.kaggle/
+data/

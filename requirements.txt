@@ -1,0 +1,16 @@
+torch
+torchvision
+flwr[simulation]==1.42.0
+ray==2.55.1
+numpy
+pandas
+scipy
+scikit-learn
+h5py
+Pillow
+matplotlib
+seaborn
+opencv-python
+cryptography
+liboqs-python==0.16.0.2
+kaggle

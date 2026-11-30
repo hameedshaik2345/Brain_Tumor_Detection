@@ -1,0 +1,102 @@
+/*
+ * Secure Federated Learning (SFL) protocol abstraction for Scyther.
+ *
+ * This models the hospital-to-server message exchange at a symbolic level.
+ * It does NOT prove the implementation or mathematics of Kyber512,
+ * Falcon-512, HKDF-SHA256 or AES-256-GCM.
+ *
+ * sessionkey abstracts the result of KEM + HKDF.
+ * Public-key encryption abstracts KEM encapsulation.
+ * Symmetric encryption abstracts AES-GCM.
+ * Digital signatures abstract Falcon signatures.
+ *
+ * The SQLite replay database and timestamp freshness checks are not modeled.
+ * Therefore, no replay-protection claim is made here.
+ */
+
+const H,S: Agent;
+const pk: Function;
+secret sk: Function;
+inversekeys (pk,sk);
+
+const pkSig: Function;
+secret skSig: Function;
+inversekeys (pkSig,skSig);
+
+const accepted: Function;
+hashfunction SHA256;
+
+protocol SecureFLUpdate(H,S)
+{
+    role H
+    {
+        fresh roundid: Nonce;
+        fresh messageid: Nonce;
+        fresh timestamp: Nonce;
+        fresh sessionkey: Nonce;
+        fresh modelupdate: Ticket;
+
+        send_1(H,S,
+            { SHA256((
+                H,
+                S,
+                roundid,
+                messageid,
+                timestamp,
+                {sessionkey}pk(S),
+                {(modelupdate,roundid,messageid,timestamp)}sessionkey
+            )) }skSig(H)
+        );
+
+        recv_2(S,H,
+            { SHA256((
+                H,
+                S,
+                roundid,
+                messageid,
+                accepted
+            )) }skSig(S)
+        );
+
+        claim_h1(H,Secret,sessionkey);
+        claim_h2(H,Niagree);
+        claim_h3(H,Nisynch);
+        claim_h4(H,Alive);
+    }
+
+    role S
+    {
+        var roundid: Nonce;
+        var messageid: Nonce;
+        var timestamp: Nonce;
+        var sessionkey: Nonce;
+        var modelupdate: Ticket;
+
+        recv_1(H,S,
+            { SHA256((
+                H,
+                S,
+                roundid,
+                messageid,
+                timestamp,
+                {sessionkey}pk(S),
+                {(modelupdate,roundid,messageid,timestamp)}sessionkey
+            )) }skSig(H)
+        );
+
+        send_2(S,H,
+            { SHA256((
+                H,
+                S,
+                roundid,
+                messageid,
+                accepted
+            )) }skSig(S)
+        );
+
+        claim_s1(S,Secret,sessionkey);
+        claim_s2(S,Niagree);
+        claim_s3(S,Nisynch);
+        claim_s4(S,Alive);
+    }
+}
