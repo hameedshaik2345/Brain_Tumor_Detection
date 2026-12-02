@@ -7,4 +7,5 @@ __pycache__/
 !*.py
 .env
 .kaggle/
-data/
+/data/
+/mnist/data/
